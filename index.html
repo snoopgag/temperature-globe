@@ -851,7 +851,7 @@ function addFutureLayers(){
   map.addSource('arc',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
   map.addSource('flood',{type:'raster',tiles:['flood://{z}/{x}/{y}/1'],tileSize:256,maxzoom:12,attribution:'Elevation: Terrain Tiles (Mapzen, AWS Open Data)'});
   const col=['match',['get','o'],0,OC[0],1,OC[1],2,OC[2],OC[3]];
-  map.addLayer({id:'stab',type:'fill',source:'stab',layout:{visibility:'none'},paint:{'fill-color':col,'fill-opacity':0.42}},before);
+  map.addLayer({id:'stab',type:'fill',source:'stab',layout:{visibility:'none'},paint:{'fill-color':col,'fill-opacity':0.55}},before);
   map.addLayer({id:'stabline',type:'line',source:'stab',layout:{visibility:'none'},paint:{'line-color':col,'line-width':1,'line-opacity':0.9}},before);
   map.addLayer({id:'atolls',type:'circle',source:'atolls',layout:{visibility:'none'},paint:{'circle-color':OC[3],'circle-radius':['interpolate',['linear'],['zoom'],1,5,6,18],'circle-opacity':0.6,'circle-stroke-color':'#fff','circle-stroke-width':1}},before);
   map.addLayer({id:'flood',type:'raster',source:'flood',layout:{visibility:'none'},paint:{'raster-opacity':0.85}},before);
@@ -918,7 +918,7 @@ function renderFuture(){
   else line=`Summers here are projected to be about <b>${dT(dS.m)}° warmer</b> in the 2040s than in 2005–14 (models range ${dT(dS.lo)}–${dT(dS.hi)}°).`;
   const row=(lab,k,fmt,inv)=>{const a=ens(P,'now',k),b=ens(P,'fut',k),d=b.m-a.m;
     return `<div class="fr"><span class="fl">${lab}</span><span class="fn num">${fmt(a.m)}</span><span class="fp num"><b>${fmt(b.m)}</b><em>range ${fmt(b.lo)}–${fmt(b.hi)}</em></span></div>`};
-  const tF=v=>T(v)+'°',dF=v=>Math.round(v)+' days',mm=v=>Math.round(v)+' mm';
+  const tF=v=>T(v)+'°',dF=v=>{const n=Math.round(v);return n+(n===1?' day':' days')},mm=v=>Math.round(v)+' mm';
   const S=seasons(P),sN=cnt(S.now,2),sF=cnt(S.fut,2),wN=cnt(S.now,0),wF=cnt(S.fut,0);
   const tw=sel.twin,twL=store.get(TWKEY,null);
   const twinHtml=tw?`<p class="verdict">The place whose climate today is most like this spot’s 2040s is <b>${esc(tw.c.n)}</b>${tw.d>4?', though it’s not a close match':''}. The dashed arc on the globe joins them.</p><button class="tog" id="twinGo">Show the arc</button>`
