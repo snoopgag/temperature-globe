@@ -626,11 +626,13 @@ const mastRO=new ResizeObserver(()=>document.documentElement.style.setProperty('
 mastRO.observe(mast);
 
 /* refresh loop, only while the tab is visible */
+let mapReady=false;
 function tick(){
+  if(!mapReady) return;
   if(document.visibilityState!=='visible'||Date.now()-last<REFRESH_MIN*60e3) return;
   last=Date.now();loadCities();refreshFavs();if(sel) loadCurrent(reqId);if(mode==='wind'){loadWindGrid();loadStorms()}
 }
-map.on('load',()=>{tick();setInterval(tick,30e3)});
+map.on('load',()=>{mapReady=true;tick();setInterval(tick,30e3)});
 document.addEventListener('visibilitychange',tick);
 
 /* ================= FUTURE MODE ================= */
@@ -1040,7 +1042,7 @@ function drawWindBoard(){
   $('wStrong').innerHTML=strong.length?strong.slice(0,6).map(p=>`<li><button data-ll="${p.lat},${p.lon}"><span class="n">${p.name?esc(p.name):'Open '+(Math.abs(p.lat)>55?'polar sea':'ocean')+' '+Math.abs(p.lat)+'°'+(p.lat<0?'S':'N')+' '+Math.abs(p.lon)+'°'+(p.lon<0?'W':'E')}</span><span class="v num" style="color:${wColor(p.g)}">${kmh(p.g)}</span><i style="background:${wColor(p.g)};width:${Math.min(100,p.g/160*100)}%"></i></button></li>`).join(''):'<li class="emptyfav">No storm-force gusts (75 km/h or more) at the sampled points right now.</li>';
   if(mode==='wind'){
     const top=byG[0],ns=storms?storms.filter(s=>s.active).length:null;
-    $('headline').innerHTML=`Strongest gust right now: <b style="color:${wColor(top.g)}">${kmh(top.g)} km/h</b> in <b>${esc(top.name)}</b>.${ns!=null?` <b>${ns}</b> tropical ${ns===1?'cyclone is':'cyclones are'} being tracked.`:''}`;
+    $('headline').innerHTML=`Strongest gust right now: <b style="color:${wColor(top.g)}">${kmh(top.g)} km/h</b> in <b>${esc(top.name)}</b>.${ns==null?'':ns?` <b>${ns}</b> tropical ${ns===1?'cyclone is':'cyclones are'} active.`:' No tropical cyclone is active right now.'}`;
   }
 }
 
